@@ -79,3 +79,37 @@ export function verifyStreak(state, today = new Date()) {
   }
   return updatedState;
 }
+
+export function generateQuizSession(quizzesPool, targetCount = 12) {
+  const difficulties = ['A1', 'A2', 'B1', 'B2'];
+  const countPerDifficulty = { A1: 4, A2: 4, B1: 3, B2: 1 };
+  
+  let selected = [];
+  
+  // Group all available quizzes by difficulty
+  const grouped = {};
+  difficulties.forEach(diff => {
+    grouped[diff] = quizzesPool.filter(q => q.difficulty === diff).sort(() => Math.random() - 0.5);
+  });
+  
+  // Select the requested number from each tier
+  difficulties.forEach(diff => {
+    const needed = countPerDifficulty[diff];
+    const items = grouped[diff].slice(0, needed);
+    selected = selected.concat(items);
+  });
+  
+  // If we don't have exactly targetCount, fill up from leftovers
+  if (selected.length < targetCount) {
+    const selectedIds = new Set(selected.map(q => q.id));
+    const remaining = quizzesPool.filter(q => !selectedIds.has(q.id)).sort(() => Math.random() - 0.5);
+    selected = selected.concat(remaining.slice(0, targetCount - selected.length));
+  }
+  
+  // Ensure they are sorted by difficulty: A1 < A2 < B1 < B2
+  const diffRank = { A1: 0, A2: 1, B1: 2, B2: 3 };
+  selected.sort((a, b) => diffRank[a.difficulty] - diffRank[b.difficulty]);
+  
+  return selected.slice(0, targetCount);
+}
+

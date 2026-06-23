@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { XP_LEVELS, BADGES, getLevelInfo, makeHoverableSentence, checkDailyReset, verifyStreak } from '../src/utils.js';
+import { XP_LEVELS, BADGES, getLevelInfo, makeHoverableSentence, checkDailyReset, verifyStreak, generateQuizSession } from '../src/utils.js';
 
 describe('Utility and Business Logic Tests', () => {
 
@@ -139,4 +139,45 @@ describe('Utility and Business Logic Tests', () => {
     });
   });
 
+  describe('generateQuizSession', () => {
+    const mockPool = [
+      { id: 'q1', difficulty: 'B1' },
+      { id: 'q2', difficulty: 'A2' },
+      { id: 'q3', difficulty: 'A1' },
+      { id: 'q4', difficulty: 'B2' },
+      { id: 'q5', difficulty: 'A1' },
+      { id: 'q6', difficulty: 'A2' },
+      { id: 'q7', difficulty: 'B1' },
+      { id: 'q8', difficulty: 'A1' },
+      { id: 'q9', difficulty: 'A2' },
+      { id: 'q10', difficulty: 'B1' },
+      { id: 'q11', difficulty: 'A1' },
+      { id: 'q12', difficulty: 'A2' },
+      { id: 'q13', difficulty: 'B2' },
+      { id: 'q14', difficulty: 'A1' }
+    ];
+
+    test('Generates correct amount of questions', () => {
+      const session = generateQuizSession(mockPool, 12);
+      expect(session.length).toBe(12);
+    });
+
+    test('Sorts questions from easy to hard (A1 -> A2 -> B1 -> B2)', () => {
+      const session = generateQuizSession(mockPool, 10);
+      const diffRanks = session.map(q => {
+        if (q.difficulty === 'A1') return 1;
+        if (q.difficulty === 'A2') return 2;
+        if (q.difficulty === 'B1') return 3;
+        if (q.difficulty === 'B2') return 4;
+        return 0;
+      });
+
+      // Assert that ranks are non-decreasing
+      for (let i = 0; i < diffRanks.length - 1; i++) {
+        expect(diffRanks[i]).toBeLessThanOrEqual(diffRanks[i + 1]);
+      }
+    });
+  });
+
 });
+

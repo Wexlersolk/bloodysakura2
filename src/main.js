@@ -1,7 +1,7 @@
 import './style.css';
 import { vocabulary, phrases, verbs, quizzes, WORD_DICTIONARY } from './data.js';
 import { playSuccess, playError, playCardFlip, toggleAmbient } from './audio.js';
-import { XP_LEVELS, BADGES, getLevelInfo, makeHoverableSentence as makeHoverableSentenceUtil, checkDailyReset as checkDailyResetUtil, verifyStreak as verifyStreakUtil } from './utils.js';
+import { XP_LEVELS, BADGES, getLevelInfo, makeHoverableSentence as makeHoverableSentenceUtil, checkDailyReset as checkDailyResetUtil, verifyStreak as verifyStreakUtil, generateQuizSession } from './utils.js';
 
 // --- APPLICATION STATE ---
 let state = {
@@ -560,8 +560,8 @@ const quizResultMessage = document.getElementById('quiz-result-message');
 const quizNextBtn = document.getElementById('quiz-next-btn');
 
 function startNewQuizSession() {
-  // Grab a pool of random 5 quizzes
-  quizQuestions = [...quizzes].sort(() => Math.random() - 0.5).slice(0, 5);
+  // Grab a pool of 12 quizzes starting from easy to hard
+  quizQuestions = generateQuizSession(quizzes, 12);
   quizCurrentIndex = 0;
   quizCorrectCount = 0;
   quizStreak = 0;
