@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🇵🇹</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APRENDER // TOKYO PORTUGUÊS</title>
+    <!-- Prevent White Flash on Load -->
+    <style>
+      html, body {
+        background-color: #08080c;
+      }
+      html[data-theme="light"], html[data-theme="light"] body {
+        background-color: #f5f5fa;
+      }
+    </style>
+    <script>
+      (function() {
+        const stateStr = localStorage.getItem('tokyo_portuguese_state');
+        if (stateStr) {
+          try {
+            const state = JSON.parse(stateStr);
+            if (state && state.theme) {
+              document.documentElement.setAttribute('data-theme', state.theme);
+              if (state.theme === 'light') {
+                document.documentElement.style.backgroundColor = '#f5f5fa';
+              } else {
+                document.documentElement.style.backgroundColor = '#08080c';
+              }
+            }
+          } catch(e) {}
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Sidebar Navigation -->
+    <aside>
+      <div class="brand-section">
+        <div class="brand">
+          Aprender <span>学習</span>
+        </div>
+        <div class="brand-sub">TOKYO // PORTUGUÊS</div>
+        
+        <nav id="sidebar-nav">
+          <a class="nav-item active" data-view="dashboard">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Painel (Dashboard)
+          </a>
+          <a class="nav-item" data-view="cards">
+            <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+            Cartões (Flashcards)
+          </a>
+          <a class="nav-item" data-view="quiz">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            Desafios (Quizzes)
+          </a>
+          <a class="nav-item" data-view="conjugation">
+            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm4.24 16L12 15.45 7.77 18l1.12-4.81-3.73-3.23 4.92-.42L12 5l1.92 4.53 4.92.42-3.73 3.23L16.23 18z"/></svg>
+            Conjugação (Verbs)
+          </a>
+          <a class="nav-item" data-view="progress">
+            <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+            Progresso (Analytics)
+          </a>
+        </nav>
+      </div>
+
+      <div class="nav-footer">
+        <!-- Ambient Sound Engine -->
+        <div class="ambient-player">
+          <div class="ambient-info">
+            <span class="ambient-title">TOKYO NIGHTS</span>
+            <span class="ambient-desc">Ambient Lofi Drone</span>
+            <div class="sound-waves">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+          </div>
+          <button class="btn-ambient-play" id="ambient-toggle" title="Toggle Ambient Audio">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tokyo Mode Switcher -->
+        <button class="btn-toggle-theme" id="theme-toggle">
+          SYSTEM // NIGHT MODE
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Learning Space -->
+    <main>
+      <header>
+        <div class="header-title">
+          <h1 id="page-title">Painel de Controle</h1>
+          <p id="page-subtitle">BEM-VINDO, APRENDIZ // STATUS: ONLINE</p>
+        </div>
+        
+        <!-- Live User Stats Bar -->
+        <div class="user-quick-stats">
+          <div class="stat-pill" title="Current Daily Streak">
+            <span class="icon">🔥</span>
+            <div>
+              <span class="val" id="user-streak">0</span>
+              <span class="label">dias</span>
+            </div>
+          </div>
+          <div class="stat-pill" title="Total Experience Points">
+            <span class="icon">⚡</span>
+            <div>
+              <span class="val" id="user-xp">0</span>
+              <span class="label">XP</span>
+            </div>
+          </div>
+          <div class="stat-pill" title="Current Study Level">
+            <span class="icon">🛡️</span>
+            <div>
+              <span class="val" id="user-level-title">Nível 1</span>
+              <span class="label" id="user-level-badge">Novato</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="app-view active" id="view-dashboard">
+        <!-- Ambient Tokyo Cover Banner -->
+        <div style="width: 100%; height: 180px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; position: relative; display: flex; align-items: center;">
+          <img src="/tokyo_ambient_banner.jpg" style="width:100%; height:100%; object-fit: cover; opacity: 0.6; filter: grayscale(1);" alt="Tokyo Cyber Art">
+          <div style="position: absolute; bottom: 1rem; left: 1.25rem; background: var(--bg); padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 4px; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--text);">
+            TOKYO-LISBOA LINE // ESTUDO DO PORTUGUÊS
+          </div>
+        </div>
+
+        <!-- Banner Action Card -->
+        <div class="action-banner">
+          <div class="action-banner-content">
+            <h3>Próxima Meta de Estudos</h3>
+            <p>Complete seu primeiro quiz de vocabulário básico e garanta +20 XP de bônus.</p>
+          </div>
+          <button class="btn-primary" id="dash-start-quiz">
+            Começar Desafio
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+          </button>
+        </div>
+
+        <!-- Dashboard Grid Widgets -->
+        <div class="dashboard-grid">
+          <!-- Left Column -->
+          <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Study Heatmap Grid -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <h2>Histórico de Atividades</h2>
+                <span class="decor">GITHUB STUDY GRID</span>
+              </div>
+              <div class="activity-map-container">
+                <div class="activity-grid" id="heatmap-grid">
+                  <!-- Generated dynamically via JS -->
+                </div>
+                <div class="activity-legend">
+                  <span>Menos ativo</span>
+                  <span>Frequência diária</span>
+                  <span>Mais ativo</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Soundscape Widget -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <h2>Tokyo Lofi Focus Ambient</h2>
+                <span class="decor">SOUNDSCAPE CONTROLLER</span>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-dim); line-height: 1.5;">
+                Estude ouvindo um sintetizador atmosférico gerado em tempo real no seu navegador. Ative as ondas de som de Tóquio para aumentar seu foco.
+              </p>
+              <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between;">
+                <span class="ambient-desc" id="ambient-status-text">AMBIENT ENGINE: DESATIVADO</span>
+                <button class="btn-primary" id="dash-ambient-toggle" style="margin: 0;">
+                  Ativar Foco
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Goal Circle Widget -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <h2>Meta Diária</h2>
+                <span class="decor">DAILY XP GOAL</span>
+              </div>
+              <div class="progress-goal-widget">
+                <div class="progress-svg-container">
+                  <svg>
+                    <circle class="progress-circle-bg" cx="45" cy="45" r="40" />
+                    <circle class="progress-circle-fill" id="goal-circle" cx="45" cy="45" r="40" />
+                  </svg>
+                  <div class="progress-percentage" id="goal-percentage">0%</div>
+                </div>
+                <div class="progress-goal-desc">
+                  <span class="title">Estudo do Dia</span>
+                  <span class="progress-stats" id="goal-stats">0 / 50 XP</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tip of the Day -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <h2>Dica do Dia</h2>
+                <span class="decor">CONSELHO</span>
+              </div>
+              <p style="font-size: 0.92rem; line-height: 1.6;" id="tip-text">
+                "No português europeu, costuma-se usar o gerúndio com 'a + infinitivo' (estou a falar), enquanto no brasileiro usa-se o gerúndio direto (estou falando)."
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FLASHCARDS -->
+      <section class="app-view" id="view-cards">
+        <!-- Mode 1: Decks/Topics Selection Grid -->
+        <div id="deck-selection-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; width: 100%;">
+          
+          <div class="dash-card deck-select-card" data-category="Greetings" style="cursor: pointer;">
+            <div class="dash-card-header">
+              <h2><span class="kbd-badge">a</span> Saudações 💬</h2>
+              <span class="decor">NÍVEL: A1</span>
+            </div>
+            <p style="font-size: 0.95rem; color: var(--text-dim); line-height: 1.5;">Aprenda cumprimentos essenciais, apresentações básicas e interações de polidez diárias.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem;">
+              <span>CARTÕES: <strong id="count-greetings">0</strong></span>
+              <span style="color: var(--accent-secondary); font-weight: 700;">ESTUDAR →</span>
+            </div>
+          </div>
+
+          <div class="dash-card deck-select-card" data-category="Food & Cafe" style="cursor: pointer;">
+            <div class="dash-card-header">
+              <h2><span class="kbd-badge">b</span> Cafeteria & Comida ☕</h2>
+              <span class="decor">NÍVEL: A1/A2</span>
+            </div>
+            <p style="font-size: 0.95rem; color: var(--text-dim); line-height: 1.5;">Peça refeições, cafés tradicionais, pasteis de nata e aprenda a solicitar a conta.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem;">
+              <span>CARTÕES: <strong id="count-food">0</strong></span>
+              <span style="color: var(--accent-secondary); font-weight: 700;">ESTUDAR →</span>
+            </div>
+          </div>
+
+          <div class="dash-card deck-select-card" data-category="Travel & City" style="cursor: pointer;">
+            <div class="dash-card-header">
+              <h2><span class="kbd-badge">c</span> Cidade & Viagem 🗺️</h2>
+              <span class="decor">NÍVEL: A2</span>
+            </div>
+            <p style="font-size: 0.95rem; color: var(--text-dim); line-height: 1.5;">Instruções de navegação urbana, estações ferroviárias, aeroportos e direções.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem;">
+              <span>CARTÕES: <strong id="count-travel">0</strong></span>
+              <span style="color: var(--accent-secondary); font-weight: 700;">ESTUDAR →</span>
+            </div>
+          </div>
+
+          <div class="dash-card deck-select-card" data-category="Slang & Culture" style="cursor: pointer;">
+            <div class="dash-card-header">
+              <h2><span class="kbd-badge">d</span> Gírias & Cultura 🎭</h2>
+              <span class="decor">NÍVEL: B1</span>
+            </div>
+            <p style="font-size: 0.95rem; color: var(--text-dim); line-height: 1.5;">Aprofunde-se no linguajar informal português, termos idiomáticos e conceitos culturais.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem;">
+              <span>CARTÕES: <strong id="count-slang">0</strong></span>
+              <span style="color: var(--accent-secondary); font-weight: 700;">ESTUDAR →</span>
+            </div>
+          </div>
+
+          <div class="dash-card deck-select-card" data-category="All" style="cursor: pointer; border-color: var(--text); grid-column: 1 / -1;">
+            <div class="dash-card-header">
+              <h2><span class="kbd-badge">e</span> Todos os Módulos Combinados 🗂️</h2>
+              <span class="decor">NÍVEL: COMPLETO</span>
+            </div>
+            <p style="font-size: 0.95rem; color: var(--text-dim); line-height: 1.5;">Estude a pilha inteira de cartões de vocabulário do aplicativo mesclados em um único deck aleatório.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 0.85rem; font-family: var(--font-mono); font-size: 0.8rem;">
+              <span>CARTÕES TOTAIS: <strong id="count-all">0</strong></span>
+              <span style="font-weight: 700; color: var(--accent);">INICIAR SUPER-PILHA →</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Mode 2: Flashcard Study Arena (Hidden by default) -->
+        <div id="deck-study-arena" style="display: none; flex-direction: column; align-items: center; gap: 2rem; width: 100%;">
+          
+          <!-- Back button to select grid -->
+          <div style="width: 100%; max-width: 1080px; display: flex; justify-content: flex-start;">
+            <button class="btn-secondary" id="btn-back-to-decks" style="flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+              ← Voltar aos Módulos
+            </button>
+          </div>
+
+          <div class="card-arena">
+            <!-- 3D Flippable Card -->
+            <div class="flashcard-wrapper" id="flashcard-wrapper">
+              <div class="flashcard">
+                <!-- Front Side -->
+                <div class="card-face card-front">
+                  <div class="card-face-decor">
+                    <span id="card-front-category">[CATEGORIA]</span>
+                    <span id="card-front-difficulty">[NÍVEL]</span>
+                  </div>
+                  <div class="card-face-body">
+                    <span class="card-portuguese" id="card-portuguese-text">Olá</span>
+                    <span class="card-pronunciation" id="card-pronunciation-text">oh-LAH</span>
+                  </div>
+                  <div class="card-face-footer" style="font-size: 0.8rem; letter-spacing: 0.05em; font-family: var(--font-mono);">
+                    ESPAÇO PARA FLIPAR
+                  </div>
+                </div>
+                <!-- Back Side -->
+                <div class="card-face card-back">
+                  <div class="card-face-decor">
+                    <span id="card-back-category">[CATEGORIA]</span>
+                    <button class="btn-speak" id="btn-speak-audio" title="Escutar Pronúncia">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="card-face-body">
+                    <span class="card-english" id="card-english-text">Hello</span>
+                    <div class="card-example-box">
+                      <span class="card-example" id="card-example-text">Olá, como você está?</span>
+                      <span class="card-example-translation" id="card-example-translation-text">Hello, how are you?</span>
+                    </div>
+                  </div>
+                  <div class="card-face-footer" style="font-size: 0.8rem; letter-spacing: 0.05em; font-family: var(--font-mono);">
+                    ESPAÇO PARA FLIPAR
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flashcard controls -->
+            <div class="card-controls">
+              <button class="btn-secondary" id="card-btn-again">Estudar Novamente</button>
+              <button class="btn-primary" id="card-btn-correct" style="margin: 0; flex: 1.2;">Próximo Cartão (ENTER)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: QUIZ CHALLENGES -->
+      <section class="app-view" id="view-quiz">
+        <div class="quiz-container">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="deck-heading" id="quiz-question-number">QUESTÃO 1 DE 5</span>
+            <span class="deck-heading" id="quiz-streak-count">ACERTOS CONSECUTIVOS: 🔥 0</span>
+          </div>
+          
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+
+          <div class="quiz-card" id="quiz-card-content">
+            <div class="quiz-meta">
+              <span id="quiz-meta-difficulty">[A1 BEGINNER]</span>
+              <span id="quiz-meta-xp">+10 XP</span>
+            </div>
+            
+            <div class="quiz-question" id="quiz-question-text">
+              Como se traduz "Thank you" para o português?
+            </div>
+
+            <!-- Quiz options box (for multiple choice) -->
+            <div class="quiz-options" id="quiz-options-box">
+              <!-- Dynamically generated buttons -->
+            </div>
+
+            <!-- Quiz text input box (for spelling tasks) -->
+            <div class="quiz-input-box" id="quiz-input-box" style="display: none;">
+              <input type="text" class="quiz-text-input" id="quiz-typed-answer" placeholder="Escreva a resposta em português..." autocomplete="off">
+            </div>
+
+            <!-- Quiz explanation text -->
+            <div class="quiz-explanation" id="quiz-explanation">
+              <strong>Explicação:</strong> <span id="quiz-explanation-text">Mulheres dizem Obrigada e homens dizem Obrigado.</span>
+            </div>
+
+            <div class="quiz-feedback-box">
+              <span style="font-weight: 600; font-family: var(--font-mono); font-size: 0.95rem;" id="quiz-result-message"></span>
+              <button class="btn-primary" id="quiz-next-btn" style="display: none;">Próxima Questão</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VERB CONJUGATION MATRIX -->
+      <section class="app-view" id="view-conjugation">
+        <div class="verbs-two-column-layout">
+          <div class="verbs-interactive-side">
+            <div class="verb-filter-bar">
+              <input type="text" class="search-input" id="verb-search" placeholder="Buscar verbo (Ex: Ser, Falar, Comer)...">
+              
+              <div class="verb-tab-bar">
+                <button class="verb-tab active" data-tense="present">PRESENTE</button>
+                <button class="verb-tab" data-tense="preterite">PASSADO</button>
+                <button class="verb-tab" data-tense="future">FUTURO</button>
+              </div>
+            </div>
+
+            <!-- Verb Conjugation Grid Container -->
+            <div id="verbs-render-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <!-- Generated Dynamically -->
+            </div>
+
+            <!-- Verb conjugation practice game -->
+            <div class="verb-training-box">
+              <div class="dash-card-header" style="border-bottom: none; padding: 0;">
+                <h2>Treino Prático de Conjugações</h2>
+                <span class="decor" id="training-verb-name">VERBO: SER (PRESENTE)</span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-dim);">Preencha a forma correta do verbo solicitado para testar sua memória.</p>
+              
+              <div style="display: flex; flex-direction: column; gap: 0.85rem; margin-top: 0.5rem;" id="verb-inputs-container">
+                <!-- JS generates input elements for subjects -->
+              </div>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                <span style="font-family: var(--font-mono); font-size: 0.9rem; font-weight: 600;" id="training-feedback"></span>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button class="btn-secondary" id="btn-verb-training-reset">Reiniciar</button>
+                  <button class="btn-primary" id="btn-verb-training-check" style="margin:0;">Verificar Respostas</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Verb Grammar Reference Guide (NEW) -->
+          <div class="verb-grammar-guide">
+
+            <div class="grammar-guide-header">
+              <h2>Guia Gramatical</h2>
+              <span class="decor">REGRAS DE CONJUGAÇÃO // -AR, -ER, -IR</span>
+            </div>
+
+            <!-- 01: Regular Present Endings -->
+            <div class="grammar-section">
+              <div class="grammar-section-title">
+                <span class="grammar-num">01</span>
+                <div>
+                  <strong>Verbos Regulares — Terminações no Presente</strong>
+                  <p>Os verbos regulares seguem um padrão fixo dependendo da vogal temática (-ar, -er, -ir).</p>
+                </div>
+              </div>
+              <div class="grammar-conj-grid">
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">1ª Conjugação<br><span>-AR · ex: falar</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-o</span><span class="ex">falo</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-as</span><span class="ex">falas</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-a</span><span class="ex">fala</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-amos</span><span class="ex">falamos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-am</span><span class="ex">falam</span></li>
+                  </ul>
+                </div>
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">2ª Conjugação<br><span>-ER · ex: comer</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-o</span><span class="ex">como</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-es</span><span class="ex">comes</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-e</span><span class="ex">come</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-emos</span><span class="ex">comemos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-em</span><span class="ex">comem</span></li>
+                  </ul>
+                </div>
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">3ª Conjugação<br><span>-IR · ex: partir</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-o</span><span class="ex">parto</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-es</span><span class="ex">partes</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-e</span><span class="ex">parte</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-imos</span><span class="ex">partimos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-em</span><span class="ex">partem</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 02: SER vs ESTAR -->
+            <div class="grammar-section">
+              <div class="grammar-section-title">
+                <span class="grammar-num">02</span>
+                <div>
+                  <strong>Distinção Crucial: SER vs ESTAR</strong>
+                  <p>Dois verbos equivalentes a "to be". Compreender a diferença é fundamental.</p>
+                </div>
+              </div>
+              <div class="grammar-ser-estar">
+                <div class="ser-estar-card ser-card">
+                  <div class="ser-estar-top">SER <span>Permanente</span></div>
+                  <p>Características permanentes, profissões, nacionalidade, origem, relações de parentesco.</p>
+                  <div class="ser-estar-example">"Eu <strong>sou</strong> de Lisboa." — I am from Lisbon.</div>
+                </div>
+                <div class="ser-estar-card estar-card">
+                  <div class="ser-estar-top">ESTAR <span>Temporário</span></div>
+                  <p>Estados emocionais/físicos temporários, localização geográfica transitória, ações em andamento.</p>
+                  <div class="ser-estar-example">"Eu <strong>estou</strong> cansado hoje." — I am tired today.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 03: Irregular Verbs -->
+            <div class="grammar-section">
+              <div class="grammar-section-title">
+                <span class="grammar-num">03</span>
+                <div>
+                  <strong>Conjugações Irregulares Frequentes</strong>
+                  <p>Estes verbos sofrem alterações radicais em suas raízes durante a conjugação.</p>
+                </div>
+              </div>
+              <div class="grammar-irregulars">
+                <div class="irregular-row">
+                  <span class="irr-verb">IR <em>to go</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>vou</strong></span>
+                    <span>Tu <strong>vais</strong></span>
+                    <span>Ele/Ela <strong>vai</strong></span>
+                    <span>Nós <strong>vamos</strong></span>
+                    <span>Eles/Elas <strong>vão</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">TER <em>to have</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>tenho</strong></span>
+                    <span>Tu <strong>tens</strong></span>
+                    <span>Ele/Ela <strong>tem</strong></span>
+                    <span>Nós <strong>temos</strong></span>
+                    <span>Eles/Elas <strong>têm</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">FAZER <em>to do / make</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>faço</strong></span>
+                    <span>Tu <strong>fazes</strong></span>
+                    <span>Ele/Ela <strong>faz</strong></span>
+                    <span>Nós <strong>fazemos</strong></span>
+                    <span>Eles/Elas <strong>fazem</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">PODER <em>can / to be able</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>posso</strong></span>
+                    <span>Tu <strong>podes</strong></span>
+                    <span>Ele/Ela <strong>pode</strong></span>
+                    <span>Nós <strong>podemos</strong></span>
+                    <span>Eles/Elas <strong>podem</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">QUERER <em>to want</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>quero</strong></span>
+                    <span>Tu <strong>queres</strong></span>
+                    <span>Ele/Ela <strong>quer</strong></span>
+                    <span>Nós <strong>queremos</strong></span>
+                    <span>Eles/Elas <strong>querem</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">VIR <em>to come</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>venho</strong></span>
+                    <span>Tu <strong>vens</strong></span>
+                    <span>Ele/Ela <strong>vem</strong></span>
+                    <span>Nós <strong>vimos</strong></span>
+                    <span>Eles/Elas <strong>vêm</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">DAR <em>to give</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>dou</strong></span>
+                    <span>Tu <strong>dás</strong></span>
+                    <span>Ele/Ela <strong>dá</strong></span>
+                    <span>Nós <strong>damos</strong></span>
+                    <span>Eles/Elas <strong>dão</strong></span>
+                  </div>
+                </div>
+                <div class="irregular-row">
+                  <span class="irr-verb">SABER <em>to know</em></span>
+                  <div class="irr-forms">
+                    <span>Eu <strong>sei</strong></span>
+                    <span>Tu <strong>sabes</strong></span>
+                    <span>Ele/Ela <strong>sabe</strong></span>
+                    <span>Nós <strong>sabemos</strong></span>
+                    <span>Eles/Elas <strong>sabem</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 04: Preterite Endings -->
+            <div class="grammar-section">
+              <div class="grammar-section-title">
+                <span class="grammar-num">04</span>
+                <div>
+                  <strong>Pretérito Perfeito — Passado Simples</strong>
+                  <p>Ações concluídas no passado. Equivalente ao "Simple Past" em inglês.</p>
+                </div>
+              </div>
+              <div class="grammar-conj-grid">
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">-AR<br><span>ex: falar</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-ei</span><span class="ex">falei</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-aste</span><span class="ex">falaste</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-ou</span><span class="ex">falou</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-ámos</span><span class="ex">falámos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-aram</span><span class="ex">falaram</span></li>
+                  </ul>
+                </div>
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">-ER<br><span>ex: comer</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-i</span><span class="ex">comi</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-este</span><span class="ex">comeste</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-eu</span><span class="ex">comeu</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-emos</span><span class="ex">comemos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-eram</span><span class="ex">comeram</span></li>
+                  </ul>
+                </div>
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">-IR<br><span>ex: partir</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-i</span><span class="ex">parti</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-iste</span><span class="ex">partiste</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-iu</span><span class="ex">partiu</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-imos</span><span class="ex">partimos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-iram</span><span class="ex">partiram</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 05: Future Tense -->
+            <div class="grammar-section">
+              <div class="grammar-section-title">
+                <span class="grammar-num">05</span>
+                <div>
+                  <strong>Futuro Simples — Futuro do Indicativo</strong>
+                  <p>Ações que ocorrerão no futuro. O padrão é o mesmo para todas as conjugações.</p>
+                </div>
+              </div>
+              <div class="grammar-conj-grid">
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">Todas conjugações<br><span>mesmas terminações</span></div>
+                  <ul>
+                    <li><span class="subj">Eu</span><span class="ending">-ei</span><span class="ex">falarei</span></li>
+                    <li><span class="subj">Tu</span><span class="ending">-ás</span><span class="ex">falarás</span></li>
+                    <li><span class="subj">Ele/Ela</span><span class="ending">-á</span><span class="ex">falará</span></li>
+                    <li><span class="subj">Nós</span><span class="ending">-emos</span><span class="ex">falaremos</span></li>
+                    <li><span class="subj">Eles/Elas</span><span class="ending">-ão</span><span class="ex">falarão</span></li>
+                  </ul>
+                </div>
+                <div class="grammar-conj-block">
+                  <div class="grammar-conj-label">Alternativa coloquial<br><span>ir + infinitivo</span></div>
+                  <ul class="no-list-style">
+                    <li>Em português coloquial usa-se <strong>ir + infinitivo</strong>:</li>
+                    <li class="mono-example">"Eu <strong>vou falar</strong> amanhã."</li>
+                    <li class="mono-dim">("I'm going to speak tomorrow.")</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- end .verb-grammar-guide -->
+        </div><!-- end .verbs-two-column-layout -->
+      </section>
+
+
+      <!-- VIEW 5: PROGRESS ANALYTICS -->
+      <section class="app-view" id="view-progress">
+        <!-- Stats summary cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem;">
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h2>Módulos Estudados</h2>
+              <span class="decor">REVISÃO</span>
+            </div>
+            <div style="font-size: 2.25rem; font-weight: 700; font-family: var(--font-mono);" id="stats-reviewed">0</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim);">Total de termos revisados nos cartões</div>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h2>Precisão no Quiz</h2>
+              <span class="decor">ACCURACY</span>
+            </div>
+            <div style="font-size: 2.25rem; font-weight: 700; font-family: var(--font-mono);" id="stats-accuracy">0%</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim);">Respostas corretas em questionários</div>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h2>Meta Diária Alcançada</h2>
+              <span class="decor">STREAKS</span>
+            </div>
+            <div style="font-size: 2.25rem; font-weight: 700; font-family: var(--font-mono);" id="stats-streak-record">0</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim);">Vezes que atingiu a meta de 50 XP</div>
+          </div>
+        </div>
+
+        <!-- Badges / Achievements -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h2>Conquistas Desbloqueadas</h2>
+            <span class="decor">CONQUISTAS</span>
+          </div>
+          <div class="badge-grid" id="badge-grid">
+            <!-- Badges rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Detailed Study Log -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h2>Registro de Estudo</h2>
+            <span class="decor">LOG DE ATIVIDADES</span>
+          </div>
+          <div class="progress-list" id="progress-logs-container">
+            <!-- Dynamic Logs -->
+            <div style="text-align: center; color: var(--text-dim); font-size: 0.9rem; padding: 1rem 0;">Nenhuma atividade registrada ainda. Comece a praticar!</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast-container" style="position: fixed; bottom: 2rem; right: 2rem; display: flex; flex-direction: column; gap: 0.75rem; z-index: 9999;"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
